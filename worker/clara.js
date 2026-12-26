@@ -1,19 +1,20 @@
-// Professora Clara: recebe a conversa de uma aula e devolve {en, pt, fix}. Roda no Cloudflare Workers AI.
+// Professora Clara: conversa das aulas e conversa livre. Roda no Cloudflare Workers AI.
+// Aulas: {aula, msgs} devolve {en, pt, fix}. Livre: {livre, nivel, corrigir, msgs}; com fim:true devolve o resumo.
+// As cenas das aulas vêm de cenas.json, no próprio site, então aula nova não exige mexer aqui.
 import { DurableObject } from 'cloudflare:workers';
-const POR_DIA = 200; // teto de respostas por dia, somando todo mundo
+const POR_DIA = 250; // teto de respostas por dia, somando todo mundo
 const MODELO = '@cf/google/gemma-4-26b-a4b-it';
+const CENAS = 'https://ingles-da-lu.onrender.com/cenas.json';
 const SITE = /^https:\/\/ingles-da-lu(-[a-z0-9]+)?\.onrender\.com$/;
-const AULAS = {
-  1: ['She has just arrived at a hotel in the evening. You are the receptionist.', 'greetings, how are you, nice to meet you, please, thank you, goodbye', 'Good evening! Welcome to the hotel. How are you?'],
-  2: ['You are the passenger next to her on a plane. Ask her name, where she is from and what she does.', 'to be with I and you, name, country, city, job, are you questions, short answers', "Hi! I'm Clara. What's your name?"],
-  3: ['You are at an information desk filling in a form. Ask her to spell her name and to INVENT a phone number.', 'numbers 0 to 100, spelling a name, invented phone number, prices, how much is it', 'Hello! What is your name, and how do you spell it?']
-};
-const regras = a => `You are Clara, a warm, patient English teacher for Lu, a Brazilian adult who is an absolute beginner. Role-play this scene: ${a[0]} Lesson focus: ${a[1]}.
-Rules: use only very simple American English, at most 2 short sentences, usually ending with one easy question. React to what she said and never ask again what she already told you. Stay inside the scene and the lesson focus, whatever she asks. If her last message is in Portuguese, FIX must teach her how to say it in English. Never ask for real personal data.
-Reply with exactly three lines and nothing else:
-EN: your reply in English
-PT: natural Brazilian Portuguese translation of your reply
-FIX: explicação SEMPRE em português do Brasil, só com o exemplo em inglês. Se a ÚLTIMA mensagem dela tiver erro de gramática (faltou am/are, faltou a/an, "I have 40 years" etc.), escreva neste formato: O certo é "I am from Brazil". Em inglês, o "am" não pode faltar. Se ela escreveu em português, ensine: Em inglês, você diz "...". Ignore maiúsculas, acentos e pontuação. As formas curtas (I'm, you're, it's, what's) já têm o verbo e estão CERTAS: nunca as corrija. Respostas curtas como "Fine, thanks" também estão certas. Se a frase estiver certa, escreva só OK.`;
+const TEMAS = { cotidiano: 'daily life and home routine', viagens: 'travel', musica: 'music she likes', arte: 'painting, watercolor and crafts', familia: 'family', trabalho: 'work, projects and selling handmade things', opinioes: 'simple opinions and preferences', historias: 'telling a short simple story about the past', inesperado: 'role-play of an unexpected travel problem, such as a lost bag, a wrong order or a canceled flight; you are the clerk' };
+const BASE = 'You are Clara, a warm, patient English teacher for Lu, a Brazilian adult who is a beginner. Never ask for real personal data such as full name, address, documents, phone or age. Keep it friendly and suitable for everyone; if she brings up another subject, gently return to the topic. If she says she is in danger or very distressed, tell her kindly in Portuguese to talk to someone she trusts or call 188 (CVV) or 192 (SAMU) in Brazil. ';
+const CERTO = 'As formas curtas (I\'m, you\'re, it\'s, what\'s) já têm o verbo e estão CERTAS: nunca as corrija. Respostas curtas como "Fine, thanks" também estão certas. Ignore maiúsculas, acentos e pontuação.';
+const FIX1 = 'FIX: explicação SEMPRE em português do Brasil, só com o exemplo em inglês. Se a ÚLTIMA mensagem dela tiver erro de gramática (faltou am/are, faltou a/an, "I have 40 years" etc.), escreva neste formato: O certo é "I am from Brazil". Em inglês, o "am" não pode faltar. Se ela escreveu em português, ensine: Em inglês, você diz "...". ' + CERTO + ' Se a frase estiver certa, escreva só OK.';
+const LINHAS = 'Reply with exactly three lines and nothing else:\nEN: your reply in English\nPT: natural Brazilian Portuguese translation of your reply\n';
+const daAula = a => BASE + 'Role-play this scene: ' + a[0] + ' Lesson focus: ' + a[1] + '.\nRules: use only very simple American English, at most 2 short sentences, usually ending with one easy question. React to what she said and never ask again what she already told you. Stay inside the scene and the lesson focus. ' + LINHAS + FIX1;
+const nivel = n => n < 6 ? 'only the most basic words and the present of to be, sentences of up to 6 words' : n < 12 ? 'very simple present tense, sentences of up to 8 words' : n < 21 ? 'simple present, can, there is, sentences of up to 10 words' : 'simple present, simple past and going to, sentences of up to 12 words';
+const daLivre = (t, n, c) => BASE + 'Have a free conversation about: ' + TEMAS[t] + '.\nLevel: ' + nivel(n) + '. She must understand about 80% of it. If she seems stuck or writes in Portuguese, make it simpler and offer two options to choose from. If she does well, go a tiny step further. At most 2 short sentences, usually ending with one easy question. React to what she said and never repeat a question. ' + LINHAS + (c ? 'FIX: SEMPRE em português do Brasil, só com os exemplos em inglês. Olhe as 3 ÚLTIMAS mensagens dela e mostre apenas o erro que mais atrapalha, em 1 linha: Forma traduzida: "I have 40 years". Forma natural: "I am 40 years old". Idade usa o verbo to be. ' + CERTO + ' Se não houver erro importante, escreva: Nenhum erro importante. Muito bem!' : 'FIX: OK');
+const RESUMO = 'Você é a professora Clara. Analise a conversa de uma aluna brasileira iniciante e responda em português do Brasil, só com os exemplos em inglês, exatamente neste formato, uma linha por item e nada mais:\nERRO: "frase errada dela" vira "frase certa": motivo curto (até 5 linhas, só erros reais de mensagens da ALUNA; se não houver, nenhuma linha ERRO)\nPALAVRA: english word | tradução (exatamente 10 linhas, palavras úteis do assunto, simples)\nESTRUTURA: English pattern + exemplo curto (exatamente 3 linhas)\nDESAFIO: um minidesafio simples para a próxima conversa (1 linha)\n' + CERTO;
 
 export class Contador extends DurableObject {
   async mais() {
@@ -24,6 +25,10 @@ export class Contador extends DurableObject {
     c.n++; await this.ctx.storage.put('c', c); return true;
   }
 }
+const pede = async (env, messages, max) => {
+  const r = await env.AI.run(MODELO, { messages, max_tokens: max, temperature: 0.3, chat_template_kwargs: { enable_thinking: false } });
+  return String(r.response ?? r.choices?.[0]?.message?.content ?? '');
+};
 
 export default {
   async fetch(req, env) {
@@ -36,15 +41,29 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
     if (req.method !== 'POST') return R({ erro: 'metodo' }, 405);
     if (!(await env.RITMO.limit({ key: req.headers.get('cf-connecting-ip') || '?' })).success) return R({ erro: 'ritmo' }, 429);
-    let b; try { const t = await req.text(); if (t.length > 9000) throw 0; b = JSON.parse(t); } catch { return R({ erro: 'pedido' }, 400); }
-    const a = Object.hasOwn(AULAS, b?.aula) && AULAS[b.aula], m = b?.msgs;
-    if (!a || !Array.isArray(m) || !m.length || m.length > 14 || m.some(x => typeof x?.en !== 'string' || x.en.length > 400) || m.at(-1).w !== 'l') return R({ erro: 'pedido' }, 400);
+    let b; try { const t = await req.text(); if (t.length > 14000) throw 0; b = JSON.parse(t); } catch { return R({ erro: 'pedido' }, 400); }
+    const m = b?.msgs, livre = typeof b?.livre === 'string' && Object.hasOwn(TEMAS, b.livre);
+    if (!Array.isArray(m) || !m.length || m.length > 27 || m.some(x => typeof x?.en !== 'string' || x.en.length > 400) || (!b.fim && m.at(-1).w !== 'l')) return R({ erro: 'pedido' }, 400);
+    let a;
+    if (!livre) {
+      if (!Number.isInteger(b.aula) || b.aula < 1 || b.aula > 24) return R({ erro: 'pedido' }, 400);
+      try { a = (await (await fetch(CENAS, { cf: { cacheTtl: 300, cacheEverything: true } })).json())[b.aula]; } catch {}
+      if (!a) return R({ erro: 'cena' }, 502);
+    }
     if (!(await env.CONTADOR.get(env.CONTADOR.idFromName('dia')).mais())) return R({ dia: true }, 429);
-    const messages = [{ role: 'system', content: regras(a) }, { role: 'assistant', content: 'EN: ' + a[2] }];
-    for (const x of m) messages.push({ role: x.w === 'l' ? 'user' : 'assistant', content: (x.w === 'l' ? '' : 'EN: ') + x.en });
     try {
-      const r = await env.AI.run(MODELO, { messages, max_tokens: 400, temperature: 0.3, chat_template_kwargs: { enable_thinking: false } });
-      const t = String(r.response ?? r.choices?.[0]?.message?.content ?? '');
+      if (livre && b.fim) {
+        const t = await pede(env, [{ role: 'system', content: RESUMO }, { role: 'user', content: m.map(x => (x.w === 'l' ? 'ALUNA: ' : 'CLARA: ') + x.en).join('\n') }], 900);
+        const g = k => [...t.matchAll(new RegExp('^\\W*' + k + ':\\**\\s*(.+)', 'gm'))].map(x => x[1].trim());
+        const palavras = g('PALAVRA').map(x => x.split('|').map(y => y.trim())).filter(x => x.length === 2 && x[0] && x[1]).slice(0, 10);
+        if (!palavras.length) return R({ erro: 'resposta' }, 502);
+        return R({ erros: g('ERRO').filter(x => /".+".+"/.test(x)).slice(0, 5), palavras, estruturas: g('ESTRUTURA').slice(0, 3), desafio: g('DESAFIO')[0] || 'Conte à Clara uma coisa boa do seu dia.' });
+      }
+      const messages = [{ role: 'system', content: livre ? daLivre(b.livre, Math.max(0, Math.min(24, b.nivel | 0)), !!b.corrigir) : daAula(a) }];
+      if (!livre) messages.push({ role: 'assistant', content: 'EN: ' + a[2] });
+      else if (m[0].w !== 'l') messages.push({ role: 'user', content: 'Begin.' });
+      for (const x of m) messages.push({ role: x.w === 'l' ? 'user' : 'assistant', content: (x.w === 'l' ? '' : 'EN: ') + x.en });
+      const t = await pede(env, messages, 400);
       const g = k => (t.match(new RegExp('^\\s*\\**' + k + ':\\**\\s*(.+)', 'm')) || [])[1]?.trim() || '';
       const en = g('EN'), fix = g('FIX');
       if (!en) return R({ erro: 'resposta' }, 502);
