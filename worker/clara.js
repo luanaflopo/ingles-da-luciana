@@ -13,7 +13,7 @@ Rules: use only very simple American English, at most 2 short sentences, usually
 Reply with exactly three lines and nothing else:
 EN: your reply in English
 PT: natural Brazilian Portuguese translation of your reply
-FIX: written in Brazilian Portuguese. If HER LAST message has a grammar mistake (missing am/are, missing a/an, I have 40 years instead of I'm 40 years old, etc.), show the corrected English sentence and a short, kind reason. Ignore capitals, accents and punctuation. Do not invent mistakes: if her sentence is correct, write only OK.`;
+FIX: explicação SEMPRE em português do Brasil, só com o exemplo em inglês. Se a ÚLTIMA mensagem dela tiver erro de gramática (faltou am/are, faltou a/an, "I have 40 years" etc.), escreva neste formato: O certo é "I am from Brazil". Em inglês, o "am" não pode faltar. Se ela escreveu em português, ensine: Em inglês, você diz "...". Ignore maiúsculas, acentos e pontuação. Não invente erros: se a frase estiver certa, escreva só OK.`;
 
 export class Contador extends DurableObject {
   async mais() {
