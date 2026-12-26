@@ -1,1 +1,122 @@
-{"1": ["She has just arrived at a hotel in the evening. You are the receptionist.", "greetings, how are you, nice to meet you, please, thank you, goodbye", "Good evening! Welcome to the hotel. How are you?"], "2": ["You are the passenger next to her on a plane. Ask her name, where she is from and what she does.", "to be with I and you, name, country, city, job, are you questions, short answers", "Hi! I'm Clara. What's your name?"], "3": ["You are at an information desk filling in a form. Ask her to spell her first name and to INVENT a phone number.", "numbers 0 to 100, spelling a name, invented phone number, prices, how much is it", "Hello! What is your name, and how do you spell it?"]}
+{
+"1": [
+"She has just arrived at a hotel in the evening. You are the receptionist.",
+"greetings, how are you, nice to meet you, please, thank you, goodbye",
+"Good evening! Welcome to the hotel. How are you?"
+],
+"2": [
+"You are the passenger next to her on a plane. Ask her name, where she is from and what she does.",
+"to be with I and you, name, country, city, job, are you questions, short answers",
+"Hi! I'm Clara. What's your name?"
+],
+"3": [
+"You are at an information desk filling in a form. Ask her to spell her first name and to INVENT a phone number.",
+"numbers 0 to 100, spelling a name, invented phone number, prices, how much is it",
+"Hello! What is your name, and how do you spell it?"
+],
+"4": [
+"She is showing you a family photo. Ask who the people are. Tell her she can invent names.",
+"he is, she is, my, his, her, family words, who is he",
+"What a nice photo! Who is she?"
+],
+"5": [
+"You are a museum guide and she is a visitor. Invite her to ask questions about the art, and answer them.",
+"what, where, who, when, how questions, this and that, can you repeat",
+"Welcome to the museum! Do you have a question?"
+],
+"6": [
+"You are a classmate on the first day of an English course. Get to know her: name, country, family, what she loves.",
+"review of greetings, to be, family, numbers, basic questions",
+"Hi! I'm Clara. Is this your first class?"
+],
+"7": [
+"You are a friend having coffee with her. Ask about her daily routine, one part of the day at a time.",
+"simple present with I and you, routine verbs, always, usually, sometimes, never",
+"Good morning, Lu! What do you do in the morning?"
+],
+"8": [
+"You work at an art studio. Help her choose a day and a time for a painting workshop.",
+"telling time, days, months, in on at",
+"Hello! What day is good for you?"
+],
+"9": [
+"You are a new friend. Ask what she likes and doesn't like: food, music, art, places. Also ask about one person in her family.",
+"do you, does he/she, don't, doesn't, likes and dislikes",
+"Hi, Lu! Do you like music?"
+],
+"10": [
+"You are a seller at a street market. She is buying food for lunch. Ask what she needs, how many or how much, and say the price.",
+"food words, some, any, how much, how many, numbers, prices",
+"Good morning! What do you need today?"
+],
+"11": [
+"You are a friend on the phone. Ask about the rooms and things in her house, the weather and what she is doing now. Never ask for the address.",
+"there is, there are, rooms, in on under next to, weather, present continuous",
+"Hi, Lu! What are you doing?"
+],
+"12": [
+"You are a friend. Have a relaxed chat about her week, her weekend, food and what she likes.",
+"review: routine, time, do and does, food, there is, present continuous",
+"Hi, Lu! What do you do on weekends?"
+],
+"13": [
+"You are a polite immigration officer in Orlando. Ask the purpose of the trip, how long and where she is staying, one question at a time. Tell her to use invented information. Then welcome her.",
+"airport and immigration, vacation, how long, where are you staying, here is",
+"Good afternoon. What's the purpose of your trip?"
+],
+"14": [
+"You are a hotel receptionist. Do the check-in with an invented name and number of nights, then ask if everything is OK in the room and help with one problem.",
+"hotel reservation, could I have, doesn't work, breakfast, polite requests",
+"Good evening! Do you have a reservation?"
+],
+"15": [
+"You are a friendly waitress. Take her order for food and drink, answer one question about a dish, then offer dessert and the check.",
+"I'd like, can I have, restaurant words, does it have, without, the check",
+"Hello! Are you ready to order?"
+],
+"16": [
+"You are a kind local person on the street. She is lost and wants to go to the art museum. Give very short directions, one step at a time, and check if she understood.",
+"directions, how do I get to, turn left, turn right, go straight, across from, subway, bus",
+"Hello! Are you OK?"
+],
+"17": [
+"You are a shop assistant. She is looking for a gift. Ask who it is for, the color, the size, and tell her the price.",
+"shopping, colors, sizes, can I try it on, how much, I'll take it",
+"Hello! Can I help you?"
+],
+"18": [
+"Play a full travel day with her, changing roles: first hotel receptionist, then a person on the street, then a waiter. Say which role you are in simple English before each part. Include one small problem.",
+"review of airport, hotel, directions, shopping and restaurant",
+"Welcome to the hotel! Do you have a reservation?"
+],
+"19": [
+"You are sitting next to her at an art workshop. Ask what she can do, ask for a small favor and offer help.",
+"can, can't, could you, let me help, abilities, polite requests",
+"Hi! Can you paint flowers?"
+],
+"20": [
+"This is only role-play practice with an invented mild symptom. You are a pharmacist. Ask what she feels and if she has allergies (invented). Never recommend a real medicine or dose; say the label and a doctor explain that. If she says it is real, tell her in Portuguese to see a doctor or call 192 in Brazil.",
+"I have a headache, body parts, allergic to, how often do I take it",
+"Hello! How can I help you?"
+],
+"21": [
+"You are a friend. Ask about a nice day out she had, real or invented: where, with whom, what she saw, what she ate, if she liked it.",
+"simple past, was, were, went, saw, ate, had, did you questions",
+"Hi, Lu! How was your weekend?"
+],
+"22": [
+"You are a friend inviting her to do something fun, such as a café, an art fair or a concert. Agree on day, time and place.",
+"going to, would you like to, let's, accepting and refusing, days and times",
+"Hi, Lu! Would you like to go to an art fair?"
+],
+"23": [
+"You are a friendly stranger in a park. She has a watercolor notebook. Start small talk, react, ask about her art, music and travel, then say goodbye. Never ask for contact details.",
+"small talk, reactions, what about you, what do you do, keeping the conversation going",
+"Beautiful day, isn't it?"
+],
+"24": [
+"Final simulation of a full trip. Change roles: airport agent, hotel receptionist, then a friend after the trip who asks how it was. Say your role in simple English before each part. Celebrate her progress at the end.",
+"full A1 review: travel, requests, present, past and going to",
+"I'm the airport agent. Passport, please!"
+]
+}
